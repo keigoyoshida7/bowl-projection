@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b10">
+  <meta name="description" content="ボウルの実寸とプロジェクターの位置を合わせて、曲面へ映像を投影するためのツール。">
+  <title>Bowl Projection — 曲面に光を合わせる</title>
+  <style>:root{color-scheme:dark;--bg:#080b10;--panel:#0e131a;--line:#242d38;--text:#e6edf3;--muted:#95a4b4;--accent:#a6f3dc;--warn:#efc388;font-family:Inter,"Helvetica Neue","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;font-size:16px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}button,input,select{font:inherit}button,.small-file{border:1px solid #303b49;border-radius:7px;background:#17202b;color:var(--text);min-height:36px;padding:7px 12px;cursor:pointer;font-size:.875rem}button:hover,.small-file:hover{background:#253140;border-color:#657588}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.file-picker:focus-within,.small-file:focus-within{outline:2px solid var(--accent);outline-offset:3px}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--accent);color:#09241c;border-color:var(--accent);font-weight:600;min-height:42px}button.primary:hover{background:#c5ffe9}.quiet{background:transparent;border-color:transparent;color:var(--muted)}.header{height:86px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;gap:16px}.brand{display:flex;align-items:center;gap:14px}.brand svg{width:46px;height:30px;fill:none;stroke:var(--accent);stroke-width:1.2}.brand h1{font-size:1.125rem;font-weight:500;letter-spacing:.025em;margin:0 0 5px}.brand span{font-size:.75rem;color:var(--muted)}.header-actions{display:flex;align-items:center;gap:12px}.key{margin-left:8px;border:1px solid currentColor;border-radius:3px;padding:0 4px;opacity:.6;font-size:.75rem}.layout{display:grid;grid-template-columns:330px minmax(0,1fr);max-width:2000px;margin:auto}.controls{border-right:1px solid var(--line);padding:24px 20px 30px;overflow:auto;height:calc(100dvh - 86px);position:sticky;top:0;scrollbar-width:thin}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.section-title h2,h2{font-size:.875rem;font-weight:500;margin:0}.small{font-size:.75rem;color:var(--muted);line-height:1.5}.source-section{padding-bottom:21px}.file-picker{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px dashed #3d4c5d;border-radius:7px;padding:12px 10px;margin:12px 0;color:var(--text);font-size:.875rem;cursor:pointer}.file-picker>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:175px}.file-picker input,.small-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.transport{display:flex;align-items:center;gap:10px;margin:8px 0 12px}.transport button{padding:5px 10px;min-width:54px}.transport input{min-width:0;width:100%;accent-color:var(--accent)}#timeLabel{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:32px}.inline{display:flex;align-items:center;justify-content:space-between;gap:14px}.inline-label{font-size:.875rem;display:flex;align-items:center;gap:8px}.inline-label select{padding:4px 24px 4px 8px;min-height:32px}.check{font-size:.875rem;display:flex;align-items:center;gap:8px;color:#bdcbd9;cursor:pointer}.check input{accent-color:var(--accent);width:16px;height:16px;margin:0}details{border-top:1px solid var(--line)}summary{font-size:.875rem;font-weight:500;padding:19px 0;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}summary::-webkit-details-marker{display:none}summary:before{content:"+";color:var(--muted);width:10px;font-size:1rem;font-weight:300;margin-right:0}details[open]>summary:before{content:"−"}summary span{font-size:.75rem;color:var(--muted);font-weight:400;margin-left:auto}.detail-body{padding:0 0 20px}.field-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:13px}label{font-size:.875rem;color:#bac8d6;line-height:1.5}.field-pair label{display:flex;flex-direction:column;gap:7px}input[type=number],select{background:#0a1017;border:1px solid #303b49;border-radius:5px;color:var(--text);padding:8px 9px;width:100%;min-width:0;min-height:36px;font-variant-numeric:tabular-nums;font-size:.875rem}select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='m1 1 4 4 4-4' fill='none' stroke='%23a0b0c0'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:26px}.wide-label{display:flex;flex-direction:column;gap:8px;margin-bottom:15px}.number-line{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:12px;align-items:center}input[type=range]{accent-color:var(--accent);width:100%;margin:0;min-height:24px}.hint{font-size:.75rem;line-height:1.75;color:var(--muted);margin:11px 0 0}.hint.first{margin:0 0 13px}.full{width:100%;margin:0 0 13px}.recommendation{border:1px solid #2a4c44;background:#101e1c;border-radius:7px;padding:15px;margin-top:8px}.recommendation>span{font-size:.75rem;color:#adc5bc}.recommendation strong{display:block;font-size:1.6rem;font-weight:400;letter-spacing:-.03em;margin:8px 0}.recommendation p{font-size:.75rem;color:#a7beb4;line-height:1.6;margin:6px 0 12px}.recommendation button{background:#19342b;border-color:#34584b;width:100%;color:#cff6e5}.profile-fields{margin:14px 0;display:grid;gap:8px}.profile-fields label{display:grid;grid-template-columns:1fr 100px;align-items:center;gap:10px}.settings-actions{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:20px}.small-file{position:relative;display:flex;align-items:center}.controls-foot{margin-top:14px}.workspace{padding:24px 28px 18px;min-width:0}.status-line{display:flex;justify-content:space-between;gap:16px;font-size:.75rem;color:var(--muted);margin-bottom:15px;letter-spacing:.025em;font-variant-numeric:tabular-nums}.projection-card,.dome-card,.geometry-card{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}.card-header{padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}.card-header h2{margin:0 0 4px}.canvas-wrap{position:relative;background:#000;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}.canvas-wrap canvas{display:block;width:100%;height:100%;object-fit:contain;background:#000}.blackout{background:transparent;min-height:32px;padding:5px 9px}.blackout[aria-pressed=true]{background:#643b31;border-color:#e9b39e;color:#fff}.mode-bar{padding:12px 16px;display:flex;gap:7px;flex-wrap:wrap;border-top:1px solid var(--line)}.mode-bar button{border-color:transparent;background:transparent;color:var(--muted);min-height:32px;padding:5px 11px}.mode-bar button:hover{color:var(--text);background:#1c2834}.mode-bar button.active{border-color:#446258;color:var(--accent);background:#142821}.coverage-message{padding:13px 3px;font-size:.8125rem;line-height:1.7;color:var(--muted);min-height:48px}.coverage-message.warn{color:var(--warn)}.preview-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr);gap:18px}.dome-card{position:relative;min-width:0}.dome-card canvas{display:block;width:100%;aspect-ratio:680/420;cursor:grab;touch-action:none}.dome-card canvas:active{cursor:grabbing}.preview-note{display:block;color:var(--muted);font-size:.6875rem;line-height:1.5;padding:8px 16px 14px}.geometry-card canvas{display:block;width:100%;height:175px}.metrics{margin:0;padding:0 18px 16px;display:grid;gap:12px}.metrics>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.75rem}.metrics dt{color:var(--muted)}.metrics dd{margin:0;color:#d7e5ec;font-size:.875rem;font-variant-numeric:tabular-nums;white-space:nowrap}.workspace-footer{display:flex;justify-content:space-between;gap:12px;color:#81909f;font-size:.6875rem;line-height:1.8;margin-top:17px}kbd{border:1px solid #34404e;border-radius:3px;padding:1px 4px;font-size:.625rem;margin:0 3px 0 9px}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#d5f9e9;color:#132b21;border:1px solid #7fc8a9;border-radius:8px;padding:13px 19px;max-width:90vw;z-index:10;font-size:.875rem;box-shadow:0 10px 60px #0008}.error{color:#f0b3a2;font-size:.75rem;line-height:1.6}.gl-error{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:30px;color:#f3b6a5;background:#100a09}.gl-error[hidden],.toast[hidden]{display:none}dialog{background:#111922;color:var(--text);border:1px solid #40505f;border-radius:12px;width:min(660px,94vw);max-height:85dvh;padding:24px}dialog::backdrop{background:#000b}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.dialog-head h2{font-size:1.125rem}dialog ol{padding-left:22px}dialog li{font-size:.875rem;line-height:1.9;margin-bottom:15px;padding-left:5px}dialog li strong{color:#d8f4e7;font-weight:500}dialog p{font-size:.8125rem;line-height:1.9;color:#acbbc8}@media(min-width:1600px){.layout{grid-template-columns:350px minmax(0,1fr)}.workspace{padding:30px 40px}.canvas-wrap{max-height:600px;aspect-ratio:auto;height:min(38vw,600px)}}@media(max-width:1100px){.layout{grid-template-columns:300px minmax(0,1fr)}.controls{padding:20px 16px}.workspace{padding:20px 18px}.preview-grid{grid-template-columns:1fr}.geometry-card{display:grid;grid-template-columns:1fr 1fr}.geometry-card .card-header{grid-column:1/-1}.geometry-card canvas{height:180px}.metrics{padding-top:15px;align-content:center}.workspace-footer{flex-direction:column}.header{padding:0 22px}}@media(max-width:720px){.header{height:auto;min-height:82px;padding:15px 16px;flex-wrap:wrap}.header-actions{gap:5px;margin-left:auto}.header-actions .primary{font-size:.8125rem;padding:8px 10px}.header-actions .primary .key{display:none}.header-actions .quiet{font-size:.8125rem}.brand{gap:9px}.brand svg{width:34px}.brand h1{font-size:1rem}.layout{display:flex;flex-direction:column}.workspace{order:-1;padding:17px 14px}.controls{position:static;height:auto;overflow:visible;border-right:0;border-top:1px solid var(--line);padding:20px}.preview-grid{gap:13px}.status-line{font-size:.6875rem}.card-header{padding:13px}.mode-bar{padding:10px;gap:2px}.mode-bar button{padding:5px 8px;font-size:.8125rem}.geometry-card{display:block}.geometry-card canvas{height:190px}.metrics{padding:0 16px 18px}.workspace-footer{display:none}.controls details{scroll-margin-top:12px}.coverage-message{font-size:.75rem}.dome-card .card-header .small{font-size:.6875rem}.dome-card .quiet{font-size:.75rem;padding:5px}}
+</style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand"><svg aria-hidden="true" viewBox="0 0 46 30"><path d="M3 25a20 20 0 0 1 40 0M3 25h40M23 5v20M8 13c8 7 22 7 30 0"/></svg><div><h1>Bowl Projection</h1><span>曲面に光を合わせる</span></div></div>
+    <div class="header-actions"><button id="helpButton" class="quiet">使い方</button><button id="openOutput" class="primary">投影ウィンドウを開く <span class="key">P</span></button></div>
+  </header>
+  <main class="layout">
+    <aside class="controls" aria-label="投影の設定">
+      <section class="source-section">
+        <div class="section-title"><h2>映像</h2><span id="videoStatus" class="small">読み込み中</span></div>
+        <label class="file-picker" for="videoFile"><span id="fileLabel">トポマップ · 円形</span><span class="small">動画を変更</span><input type="file" id="videoFile" accept="video/*,.mov,.mp4,.webm"></label>
+        <div class="transport"><button id="playPause" aria-label="動画の再生・一時停止">再生</button><input id="timeline" aria-label="動画の再生位置" type="range" min="0" max="1" step=".01" value="0"><span id="timeLabel">0:00</span></div>
+        <div class="inline"><label class="check"><input data-setting="muted" type="checkbox" checked>ミュート</label><label class="inline-label">速度<select data-setting="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
+        <p id="mediaError" class="error" role="alert" hidden></p>
+      </section>
+      <details open><summary>ボウルとレンズ位置<span>cm</span></summary><div class="detail-body">
+        <div class="field-pair"><label>開口の直径<input data-setting="diameter" type="number" value="19.4" min="1" max="200" step=".1"></label><label>開口面からの高さ<input data-setting="height" type="number" value="9" min=".1" max="100" step=".1"></label></div>
+        <label class="wide-label">開口面からレンズまでの距離<div class="number-line"><input data-setting="distance" type="range" min="0" max="200" step=".1" value="80"><input data-setting="distance" aria-label="レンズまでの距離 cm" type="number" min="0" max="500" step=".1" value="80"></div></label>
+        <div class="field-pair"><label>レンズ左右のずれ<input data-setting="lensX" type="number" value="0" min="-100" max="100" step=".1"></label><label>レンズ前後のずれ<input data-setting="lensY" type="number" value="0" min="-100" max="100" step=".1"></label></div>
+        <div class="field-pair"><label>左右の傾き °<input data-setting="yaw" type="number" value="0" min="-60" max="60" step=".1"></label><label>前後の傾き °<input data-setting="pitch" type="number" value="0" min="-60" max="60" step=".1"></label></div>
+        <p class="hint">距離はレンズの前面から、ボウルの口が載る平面まで。真下・傾き0°を基準にします。</p>
+      </div></details>
+      <details open><summary>投影角度を計測<span id="measurementTag">仮の値</span></summary><div class="detail-body">
+        <p class="hint first">平らな壁に画面全体を映し、レンズから壁までの距離と、映った四角全体の横幅を測ります。台形補正を0、デジタルズームを100%にして測定。</p>
+        <div class="field-pair"><label>レンズから壁まで<input data-setting="wallDistance" type="number" value="100" min="1" max="1000" step=".1"></label><label>画面全体の横幅<input data-setting="wallWidth" type="number" value="80" min="1" max="1000" step=".1"></label></div>
+        <button id="measureFrame" class="full">計測用の白枠を投影</button>
+        <div class="field-pair"><label>出力の横 px<input data-setting="nativeW" type="number" value="1920" min="320" max="4096" step="1"></label><label>出力の縦 px<input data-setting="nativeH" type="number" value="1080" min="240" max="4096" step="1"></label></div>
+        <label class="wide-label">平面でピントが合う最短距離<input data-setting="minFocus" type="number" value="0" min="0" max="500" step=".5"><span class="hint">未確認なら0。ボウルの各面のピントは格子でも確認。</span></label>
+        <div class="recommendation"><span id="recLabel">真下に置く距離の目安</span><strong id="recDistance">— cm</strong><p id="recNote"></p><button id="useRecommendation">この距離を設定</button></div>
+      </div></details>
+      <details><summary>位置の微調整<span>校正</span></summary><div class="detail-body">
+        <p class="hint first">測った位置を入れてから、実物の格子に合わせて少しずつ調整。キーの矢印でも投影位置を動かせます。</p>
+        <div class="field-pair"><label>画面内の左右 %<input data-setting="shiftX" type="number" value="0" step=".1" min="-150" max="150"></label><label>画面内の上下 %<input data-setting="shiftY" type="number" value="0" step=".1" min="-150" max="150"></label></div>
+        <div class="field-pair"><label>横倍率<input data-setting="scaleX" type="number" value="1" min=".2" max="3" step=".005"></label><label>縦倍率<input data-setting="scaleY" type="number" value="1" min=".2" max="3" step=".005"></label></div>
+        <label class="wide-label">格子の太さ<input data-setting="gridWidth" type="range" min=".3" max="4" step=".1" value="1"></label>
+        <button id="resetAlignment" class="full">位置の微調整を戻す</button>
+      </div></details>
+      <details><summary>実測したボウルの輪郭<span>任意</span></summary><div class="detail-body">
+        <label class="check"><input data-setting="customProfile" type="checkbox">実測輪郭を使う</label>
+        <p class="hint">横から見て、次の高さでの直径を測定。円形で回転対称の形状として、測定点の間を直線でつなぎます。頂部の平らな底も入力できます。</p>
+        <div id="profileFields" class="profile-fields"></div>
+        <button id="resetProfile" class="full">球面の値に戻す</button>
+      </div></details>
+      <details><summary>円の切り出しと見え方<span>映像</span></summary><div class="detail-body">
+        <label class="wide-label">曲面への割り当て<select data-setting="mapping"><option value="surface">曲面の弧に均等</option><option value="plan">真上から見た位置に一致</option></select></label>
+        <div class="field-pair"><label>円の中心 X %<input data-setting="sourceCX" type="number" value="50" min="0" max="100" step=".1"></label><label>円の中心 Y %<input data-setting="sourceCY" type="number" value="50" min="0" max="100" step=".1"></label></div>
+        <div class="field-pair"><label>円の半径 %<input data-setting="sourceRadius" type="number" value="40.9" min="1" max="100" step=".1"></label><label>回転 °<input data-setting="rotation" type="number" value="0" min="-360" max="360" step="1"></label></div>
+        <div class="inline"><label class="check"><input data-setting="flipX" type="checkbox">左右反転</label><label class="check"><input data-setting="flipY" type="checkbox">上下反転</label></div>
+        <label class="wide-label">明るさ<div class="number-line"><input data-setting="brightness" type="range" min="0" max="2" step=".01" value="1"><input data-setting="brightness" aria-label="明るさの値" type="number" min="0" max="2" step=".01" value="1"></div></label>
+        <label class="wide-label">中央を減光して側面に合わせる<input data-setting="centerDim" type="range" min="0" max="1" step=".01" value="0"></label>
+        <label class="wide-label">縁を薄くする<input data-setting="rimFade" type="range" min="0" max=".3" step=".005" value="0"></label>
+        <label class="wide-label">ガンマ<input data-setting="gamma" type="number" min=".3" max="3" step=".05" value="1"></label>
+      </div></details>
+      <div class="settings-actions"><button id="exportSettings">設定を書き出す</button><label class="small-file" for="settingsFile">読み込む<input type="file" id="settingsFile" accept="application/json,.json"></label></div>
+      <p class="hint controls-foot">設定はこのブラウザに保存されます。選んだ動画は外部へ送信しません。</p>
+    </aside>
+    <section class="workspace" aria-label="投影プレビュー">
+      <div class="status-line"><span id="shapeLabel">19.4φ × 9.0 cm</span><span id="outputStatus">投影ウィンドウ 未接続</span></div>
+      <section class="projection-card">
+        <div class="card-header"><div><h2>投影プレビュー</h2><span class="small">プロジェクターへ送る補正後の映像</span></div><button id="blackout" class="blackout" aria-pressed="false">暗転 <span class="key">B</span></button></div>
+        <div class="canvas-wrap"><canvas id="projection" width="960" height="540" aria-label="プロジェクターに出力する映像"></canvas><div id="glError" class="gl-error" hidden></div></div>
+        <div class="mode-bar" role="group" aria-label="投影パターン"><button data-mode="video">映像</button><button data-mode="grid" class="active">曲面の格子</button><button data-mode="checker">ピント</button><button data-mode="white">白</button><button data-mode="cross">中心線</button><button data-mode="demo">デモ</button></div>
+      </section>
+      <div id="coverageMessage" class="coverage-message" role="status">レンズ位置から投影範囲を計算しています。</div>
+      <div class="preview-grid">
+        <section class="dome-card"><div class="card-header"><div><h2>曲面での見え方</h2><span class="small">ドラッグで視点を変更 · 暗い面は光が届かない範囲</span></div><button id="resetOrbit" class="quiet" aria-label="立体プレビューの視点を戻す">視点を戻す</button></div><canvas id="dome" width="680" height="420" aria-label="ボウル曲面の立体プレビュー"></canvas><span class="preview-note">形と到達範囲の模式図。実際の明るさ・透明感とは異なります。</span></section>
+        <section class="geometry-card"><div class="card-header"><div><h2>設置の目安</h2><span class="small" id="fovLabel">投影角度 —</span></div></div><canvas id="setup" width="480" height="340" aria-label="ボウルとプロジェクターレンズの断面図"></canvas><dl class="metrics"><div><dt>光が届く表面</dt><dd id="coverageValue">—</dd></div><div><dt>円に使える画素の目安</dt><dd id="pixelValue">—</dd></div><div><dt>レンズから各面まで</dt><dd id="focusValue">—</dd></div></dl></section>
+      </div>
+      <footer class="workspace-footer"><span>口を下にしたボウルへの、内側からの投影</span><span><kbd>Space</kbd> 再生 <kbd>G</kbd> 格子 <kbd>B</kbd> 暗転 <kbd>P</kbd> 投影画面</span></footer>
+    </section>
+  </main>
+  <dialog id="helpDialog"><div class="dialog-head"><h2>最初の合わせ方</h2><button id="closeHelp" aria-label="使い方を閉じる">閉じる</button></div><ol><li><strong>PCの画面とHDMIを拡張表示にする。</strong>「投影ウィンドウを開く」を押し、開いたウィンドウをHDMI側へ移動。その画面で「全画面」を押します。</li><li><strong>投影角度を測る。</strong>プロジェクターの台形補正を0、デジタルズームを100%にし、平らな壁へ計測用の白枠を投影。レンズから壁までの距離と、白枠全体の横幅を入力します。出力の縦横比もHDMIと合わせます。</li><li><strong>ボウルの真下にレンズの光軸を合わせる。</strong>距離の目安から始め、「曲面の格子」で全体の到達範囲、「ピント」で頂部と側面を確認。ピントが合う位置まで離し、距離を測り直して入力します。</li><li><strong>位置と曲面を合わせる。</strong>必要なら「位置の微調整」を使い、実物の周方向の線がつながるように調整。球面近似が合わなければ、各高さでの直径を測って実測輪郭を使います。</li><li><strong>「映像」に切り替える。</strong>動画の円は初期状態で余白を除いて切り出します。音が必要ならミュートを外してください。</li></ol><p>内面に薄い拡散層が必要です。ソフトではピント、届かない光、下端の光量不足を完全には補えません。普通のレンズを開口面すれすれに置くと、側面全体を覆えません。</p><p class="hint">格子は頂部から縁まで等しい弧長の間隔です。トポマップは曲面へ再配置する表示で、電極座標からの科学的な3D再補間ではありません。</p></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <video id="video" loop playsinline muted preload="auto" hidden></video>
+  <script>
+(function (root) {
+  'use strict';
+  const PI = Math.PI;
+  const radians = d => d * PI / 180;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+  const add = (a, b) => a.map((v, i) => v + b[i]);
+  const mul = (a, s) => a.map(v => v * s);
+  const norm = a => mul(a, 1 / Math.hypot(...a));
+  const DEFAULTS = {
+    diameter: 19.4, height: 9, distance: 80, lensX: 0, lensY: 0,
+    pitch: 0, yaw: 0, wallDistance: 100, wallWidth: 80, measured: false,
+    minFocus: 0, nativeW: 1920, nativeH: 1080,
+    shiftX: 0, shiftY: 0, scaleX: 1, scaleY: 1,
+    sourceCX: 50, sourceCY: 50, sourceRadius: 40.9, rotation: 0,
+    flipX: false, flipY: false, mapping: 'surface', mode: 'grid',
+    brightness: 1, gamma: 1, rimFade: 0, centerDim: 0, gridWidth: 1,
+    customProfile: false, profile: [], muted: true, rate: 1, blackout: false
+  };
+  function shape(s) {
+    const a = s.diameter / 2;
+    const h = s.height;
+    const R = (a * a + h * h) / (2 * h);
+    const cz = h - R;
+    return { a, h, R, cz, thetaMax: Math.acos(clamp(-cz / R, -1, 1)) };
+  }
+  function sphericalProfile(s) {
+    const { h, R, cz } = shape(s);
+    return Array.from({ length: 5 }, (_, i) => 2 * Math.sqrt(Math.max(0, R * R - (h * i / 4 - cz) ** 2)));
+  }
+  function basis(s) {
+    const y = radians(s.yaw), p = radians(s.pitch);
+    return {
+      right: [Math.cos(y), 0, -Math.sin(y)],
+      up: [-Math.sin(y) * Math.sin(p), Math.cos(p), -Math.cos(y) * Math.sin(p)],
+      forward: [Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)]
+    };
+  }
+  function optics(s) {
+    const tanH = s.wallWidth / (2 * s.wallDistance);
+    const aspect = s.nativeW / s.nativeH;
+    return { tanH, tanV: tanH / aspect, aspect,
+      hFov: 2 * Math.atan(tanH) * 180 / PI,
+      vFov: 2 * Math.atan(tanH / aspect) * 180 / PI };
+  }
+  function rayForPixel(s, nx, ny) {
+    const b = basis(s), o = optics(s);
+    const x = (nx - s.shiftX / 100) / s.scaleX * o.tanH;
+    const y = (ny - s.shiftY / 100) / s.scaleY * o.tanV;
+    return norm(add(b.forward, add(mul(b.right, x), mul(b.up, y))));
+  }
+  function origin(s) { return [s.lensX, s.lensY, -s.distance]; }
+  function throughOpening(s, O, D) {
+    if (D[2] <= 0) return false;
+    const t = -O[2] / D[2];
+    if (t < -1e-7) return false;
+    return Math.hypot(O[0] + t * D[0], O[1] + t * D[1]) <= s.diameter / 2 + 1e-6;
+  }
+  function sphereHit(s, O, D) {
+    const { R, cz, h } = shape(s);
+    const Q = [O[0], O[1], O[2] - cz];
+    const b = dot(Q, D), c = dot(Q, Q) - R * R;
+    const disc = b * b - c;
+    if (disc < 0) return null;
+    for (const t of [-b - Math.sqrt(disc), -b + Math.sqrt(disc)]) {
+      const p = add(O, mul(D, t));
+      if (t > 1e-6 && p[2] >= -1e-6 && p[2] <= h + 1e-6) return { p, n: norm([p[0], p[1], p[2] - cz]), t };
+    }
+    return null;
+  }
+  function quadratic(A, B, C) {
+    if (Math.abs(A) < 1e-10) return Math.abs(B) < 1e-10 ? [] : [-C / B];
+    const d = B * B - 4 * A * C;
+    return d < 0 ? [] : [(-B - Math.sqrt(d)) / (2 * A), (-B + Math.sqrt(d)) / (2 * A)];
+  }
+  function profileHit(s, O, D) {
+    const profile = s.profile.length === 5 ? s.profile : sphericalProfile(s);
+    let best = null;
+    for (let i = 0; i < 4; i++) {
+      const z0 = s.height * i / 4, z1 = s.height * (i + 1) / 4;
+      const r0 = profile[i] / 2, r1 = profile[i + 1] / 2;
+      const k = (r1 - r0) / (z1 - z0), b = r0 - k * z0;
+      const q = k * O[2] + b;
+      const A = D[0] ** 2 + D[1] ** 2 - (k * D[2]) ** 2;
+      const B = 2 * (O[0] * D[0] + O[1] * D[1] - q * k * D[2]);
+      const C = O[0] ** 2 + O[1] ** 2 - q * q;
+      for (const t of quadratic(A, B, C)) {
+        const p = add(O, mul(D, t));
+        if (t > 1e-6 && p[2] >= z0 - 1e-6 && p[2] <= z1 + 1e-6 && (!best || t < best.t)) {
+          const r = Math.hypot(p[0], p[1]);
+          best = { p, n: norm([p[0] / Math.max(r, 1e-9), p[1] / Math.max(r, 1e-9), -k]), t };
+        }
+      }
+    }
+    if (Math.abs(D[2]) > 1e-9) {
+      const t = (s.height - O[2]) / D[2], p = add(O, mul(D, t));
+      if (t > 1e-6 && Math.hypot(p[0], p[1]) <= profile[4] / 2 + 1e-6 && (!best || t < best.t)) best = { p, n: [0, 0, 1], t };
+    }
+    return best;
+  }
+  function hit(s, nx, ny) {
+    const O = origin(s), D = rayForPixel(s, nx, ny);
+    if (!throughOpening(s, O, D)) return null;
+    return s.customProfile ? profileHit(s, O, D) : sphereHit(s, O, D);
+  }
+  function project(s, p) {
+    const O = origin(s), v = p.map((x, i) => x - O[i]), b = basis(s), o = optics(s);
+    const z = dot(v, b.forward);
+    if (z <= 0) return null;
+    const nx = dot(v, b.right) / (z * o.tanH) * s.scaleX + s.shiftX / 100;
+    const ny = dot(v, b.up) / (z * o.tanV) * s.scaleY + s.shiftY / 100;
+    const D = norm(v);
+    return { nx, ny, inside: Math.abs(nx) <= 1 && Math.abs(ny) <= 1 && throughOpening(s, O, D) };
+  }
+  function recommendation(s) {
+    const o = optics(s), a = s.diameter / 2;
+    const geometric = a / Math.min(o.tanH, o.tanV) * 1.05;
+    return { geometric, distance: Math.max(geometric, s.minFocus || 0), focusKnown: s.minFocus > 0 };
+  }
+  function sampleSurface(s, countZ = 24, countPhi = 48) {
+    const { h, R, cz } = shape(s);
+    const out = [];
+    const profile = s.profile.length === 5 ? s.profile : sphericalProfile(s);
+    for (let j = 0; j < countZ; j++) {
+      const z = h * (j + .5) / countZ;
+      let r, k, weight;
+      if (s.customProfile) {
+        const f = z / h * 4, i = Math.min(3, Math.floor(f));
+        r = (profile[i] + (profile[i + 1] - profile[i]) * (f - i)) / 2;
+        k = (profile[i + 1] - profile[i]) / (h / 2);
+        weight = r * Math.sqrt(1 + k * k) * h / countZ;
+      } else {
+        r = Math.sqrt(Math.max(0, R * R - (z - cz) ** 2));
+        k = -(z - cz) / Math.max(r, 1e-9);
+        weight = R * h / countZ;
+      }
+      for (let i = 0; i < countPhi; i++) {
+        const phi = (i + .5) / countPhi * 2 * PI;
+        out.push({ p: [r * Math.cos(phi), r * Math.sin(phi), z], n: norm([Math.cos(phi), Math.sin(phi), -k]), weight });
+      }
+    }
+    if (s.customProfile && profile[4] > 0) {
+      const rTop = profile[4] / 2;
+      for (let j = 0; j < 6; j++) for (let i = 0; i < countPhi; i++) {
+        const r = rTop * Math.sqrt((j + .5) / 6), phi = (i + .5) / countPhi * 2 * PI;
+        out.push({ p: [r * Math.cos(phi), r * Math.sin(phi), h], n: [0, 0, 1], weight: rTop * rTop / 12 });
+      }
+    }
+    return out;
+  }
+  function report(s) {
+    let total = 0, lit = 0, minT = Infinity, maxT = 0, minCos = 1;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const O = origin(s);
+    for (const v of sampleSurface(s)) {
+      total += v.weight;
+      const p = project(s, v.p);
+      if (!p) continue;
+      x0 = Math.min(x0, p.nx); x1 = Math.max(x1, p.nx);
+      y0 = Math.min(y0, p.ny); y1 = Math.max(y1, p.ny);
+      if (p.inside) {
+        lit += v.weight;
+        const ray = v.p.map((x, i) => x - O[i]), d = Math.hypot(...ray);
+        minT = Math.min(minT, d); maxT = Math.max(maxT, d);
+        minCos = Math.min(minCos, Math.max(0, dot(v.n, norm(ray))));
+      }
+    }
+    return { coverage: total ? lit / total : 0, minT, maxT, minCos,
+      pixels: Number.isFinite(x0) ? Math.min((x1 - x0) * s.nativeW / 2, (y1 - y0) * s.nativeH / 2) : 0 };
+  }
+  const LIMITS = {
+    diameter: [1, 200], height: [.1, 100], distance: [0, 500], lensX: [-100, 100], lensY: [-100, 100],
+    pitch: [-60, 60], yaw: [-60, 60], wallDistance: [1, 1000], wallWidth: [1, 1000], minFocus: [0, 500],
+    nativeW: [320, 4096], nativeH: [240, 4096], shiftX: [-150, 150], shiftY: [-150, 150],
+    scaleX: [.2, 3], scaleY: [.2, 3], sourceCX: [0, 100], sourceCY: [0, 100], sourceRadius: [1, 100],
+    rotation: [-360, 360], brightness: [0, 2], gamma: [.3, 3], rimFade: [0, .3], centerDim: [0, 1],
+    gridWidth: [.3, 4], rate: [.1, 4]
+  };
+  function validate(raw) {
+    const s = { ...DEFAULTS, profile: [] };
+    for (const [key, range] of Object.entries(LIMITS)) {
+      if (key in raw && typeof raw[key] === 'number' && Number.isFinite(raw[key])) s[key] = clamp(raw[key], ...range);
+    }
+    for (const key of ['measured', 'flipX', 'flipY', 'customProfile', 'muted', 'blackout']) if (typeof raw[key] === 'boolean') s[key] = raw[key];
+    if (['surface', 'plan'].includes(raw.mapping)) s.mapping = raw.mapping;
+    if (['video', 'grid', 'white', 'cross', 'checker', 'demo'].includes(raw.mode)) s.mode = raw.mode;
+    s.height = Math.min(s.height, s.diameter / 2);
+    const ideal = sphericalProfile(s);
+    s.profile = Array.isArray(raw.profile) && raw.profile.length === 5 ? raw.profile.map((v, i) => Number.isFinite(v) ? clamp(v, 0, s.diameter) : ideal[i]) : ideal;
+    s.profile[0] = s.diameter;
+    for (let i = 1; i < 5; i++) s.profile[i] = Math.min(s.profile[i], s.profile[i - 1]);
+    return s;
+  }
+  const api = { DEFAULTS, LIMITS, radians, shape, sphericalProfile, basis, optics, rayForPixel, sphereHit, profileHit, hit, project, recommendation, sampleSurface, report, validate, dot, norm };
+  root.BowlMath = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+  <script>
+(() => {
+  'use strict';
+  const M = window.BowlMath, $ = id => document.getElementById(id);
+  const storageKey = 'bowl-projection-v1';
+  let s;
+  try { s = M.validate(JSON.parse(localStorage.getItem(storageKey) || '{}')); } catch { s = M.validate({}); }
+  // A live output always starts visible; an old blackout must not make setup confusing.
+  s.blackout = false;
+  const video = $('video');
+  let mediaReady = false, mediaURL = '', framePattern = false;
+  let outputWindow = null, outputRenderer = null, outputCanvas = null;
+  let loopGeneration = 0, toastTimer = 0, geometryTimer = 0;
+  let orbit = { azimuth: .62, elevation: .43 }, mainRenderer, domeRenderer;
+  const modes = { video: 0, grid: 1, checker: 2, white: 3, cross: 4, demo: 5 };
+  const vertexSource = `#version 300 es
+    precision highp float;
+    out vec2 vUV;
+    void main() {
+      vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+      vUV = p;
+      gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+    }`;
+  const fragmentSource = `#version 300 es
+    precision highp float;
+    in vec2 vUV;
+    out vec4 outColor;
+    uniform sampler2D uVideo;
+    uniform vec2 uResolution;
+    uniform vec2 uVideoSize;
+    uniform float uRadius;
+    uniform float uHeight;
+    uniform float uSphereRadius;
+    uniform float uCenterZ;
+    uniform float uThetaMax;
+    uniform vec3 uLens;
+    uniform vec3 uRight;
+    uniform vec3 uUp;
+    uniform vec3 uForward;
+    uniform vec2 uTanFov;
+    uniform vec2 uShift;
+    uniform vec2 uScale;
+    uniform float uProfile[5];
+    uniform int uCustom;
+    uniform int uView;
+    uniform vec3 uEye;
+    uniform vec3 uEyeRight;
+    uniform vec3 uEyeUp;
+    uniform vec3 uEyeForward;
+    uniform vec2 uSourceCenter;
+    uniform float uSourceRadius;
+    uniform float uRotation;
+    uniform vec2 uFlip;
+    uniform int uMapping;
+    uniform int uMode;
+    uniform int uHasVideo;
+    uniform int uBlackout;
+    uniform int uFrame;
+    uniform float uBrightness;
+    uniform float uGamma;
+    uniform float uRimFade;
+    uniform float uCenterDim;
+    uniform float uGridWidth;
+    uniform float uTime;
+    const float PI = 3.141592653589793;
+
+    void candidate(float t, float z0, float z1, float slope, vec3 O, vec3 D,
+                   inout float best, inout vec3 p, inout vec3 n) {
+      vec3 q = O + D * t;
+      if (t > 0.00001 && t < best && q.z >= z0 - 0.00001 && q.z <= z1 + 0.00001) {
+        best = t; p = q;
+        float r = max(length(q.xy), 0.000001);
+        n = normalize(vec3(q.xy / r, -slope));
+      }
+    }
+    bool hitSurface(vec3 O, vec3 D, out vec3 p, out vec3 n) {
+      if (uCustom == 0) {
+        vec3 Q = O - vec3(0.0, 0.0, uCenterZ);
+        float b = dot(Q, D), c = dot(Q, Q) - uSphereRadius * uSphereRadius;
+        float disc = b*b-c;
+        if (disc < 0.0) return false;
+        float root = sqrt(disc);
+        for (int i = 0; i < 2; i++) {
+          float t = -b + (i == 0 ? -root : root);
+          vec3 q = O + t * D;
+          if (t > 0.00001 && q.z >= -0.00001 && q.z <= uHeight + 0.00001) {
+            p = q; n = normalize(q - vec3(0.0,0.0,uCenterZ)); return true;
+          }
+        }
+        return false;
+      }
+      float best = 1.0e8;
+      p = vec3(0.0); n = vec3(0.0,0.0,1.0);
+      for (int i = 0; i < 4; i++) {
+        float z0 = uHeight * float(i) / 4.0, z1 = uHeight * float(i+1) / 4.0;
+        float r0 = uProfile[i] * 0.5, r1 = uProfile[i+1] * 0.5;
+        float k = (r1-r0)/(z1-z0), offset = r0-k*z0;
+        float q = k*O.z+offset;
+        float A = dot(D.xy,D.xy)-k*k*D.z*D.z;
+        float B = 2.0*(dot(O.xy,D.xy)-q*k*D.z);
+        float C = dot(O.xy,O.xy)-q*q;
+        if (abs(A) < 0.0000001) {
+          if (abs(B)>0.0000001) candidate(-C/B,z0,z1,k,O,D,best,p,n);
+        } else {
+          float disc = B*B-4.0*A*C;
+          if (disc >= 0.0) {
+            candidate((-B-sqrt(disc))/(2.0*A),z0,z1,k,O,D,best,p,n);
+            candidate((-B+sqrt(disc))/(2.0*A),z0,z1,k,O,D,best,p,n);
+          }
+        }
+      }
+      if (abs(D.z)>0.000001) {
+        float t = (uHeight-O.z)/D.z;
+        vec3 q = O+t*D;
+        if (t>0.00001 && t<best && length(q.xy)<=uProfile[4]*0.5+0.00001) {
+          best=t; p=q; n=vec3(0.0,0.0,1.0);
+        }
+      }
+      return best<1.0e7;
+    }
+    bool passesOpening(vec3 D) {
+      if (D.z <= 0.0) return false;
+      float t = -uLens.z / D.z;
+      return t >= -0.00001 && length(uLens.xy + D.xy*t) <= uRadius + 0.00001;
+    }
+    float surfaceRadius(vec3 p) {
+      if (uMapping == 1) return length(p.xy)/uRadius;
+      if (uCustom == 0) return acos(clamp((p.z-uCenterZ)/uSphereRadius,-1.0,1.0))/uThetaMax;
+      float total = uProfile[4]*0.5;
+      float current = uProfile[4]*0.5;
+      for (int i = 0; i < 4; i++) {
+        float z0=uHeight*float(i)/4.0, z1=uHeight*float(i+1)/4.0;
+        float segment=length(vec2((uProfile[i+1]-uProfile[i])*0.5,z1-z0));
+        total += segment;
+        current += segment*clamp((z1-p.z)/(z1-z0),0.0,1.0);
+      }
+      if (p.z>uHeight-0.00001) current=length(p.xy);
+      return current/max(total,0.00001);
+    }
+    float line(float v, float width) {
+      float d=abs(v-floor(v+0.5));
+      float aa=max(fwidth(v),0.0001);
+      return 1.0-smoothstep(aa*width,aa*(width+1.0),d);
+    }
+    vec3 colorAt(vec3 p, vec3 normal) {
+      float radial=clamp(surfaceRadius(p),0.0,1.0);
+      float r=length(p.xy);
+      vec2 unitXY=r>0.00001?p.xy/r:vec2(0.0);
+      float phi=r>0.00001?atan(p.y,p.x):0.0;
+      vec2 disk=unitXY*radial;
+      float c=cos(uRotation),ss=sin(uRotation);
+      disk=mat2(c,-ss,ss,c)*disk*uFlip;
+      vec3 color=vec3(0.0);
+      if (uMode==0 && uHasVideo==1) {
+        vec2 cropScale=vec2(min(uVideoSize.x,uVideoSize.y))/uVideoSize;
+        vec2 uv=uSourceCenter+disk*uSourceRadius*cropScale;
+        if (any(lessThan(uv,vec2(0.0)))||any(greaterThan(uv,vec2(1.0)))) return vec3(0.0);
+        color=texture(uVideo,uv).rgb;
+      } else if (uMode==1) {
+        float ring=line(radial*5.0,uGridWidth);
+        float meridian=line((phi/(2.0*PI)+0.5)*12.0,uGridWidth);
+        color=vec3(0.012,0.025,0.026)+max(ring,meridian)*vec3(0.64,0.93,0.83);
+        if(radial>0.985) color=mix(color,vec3(0.9),smoothstep(0.985,0.998,radial));
+        if(r<0.12) color=vec3(1.0,0.65,0.42);
+      } else if (uMode==2) {
+        vec2 tile=floor(disk*24.0);
+        float checker=mod(tile.x+tile.y,2.0);
+        color=mix(vec3(0.025),vec3(0.9),checker);
+      } else if (uMode==3) {
+        color=vec3(1.0);
+      } else if (uMode==4) {
+        float w=0.035*uGridWidth;
+        float crossLine=1.0-smoothstep(w,w+0.02,min(abs(p.x),abs(p.y)));
+        color=vec3(crossLine);
+        if(r<0.15)color=vec3(1.0,0.45,0.26);
+      } else if (uMode==5) {
+        float wave=sin(disk.x*4.5+sin(disk.y*3.0-uTime*0.13)+uTime*0.2);
+        color=mix(vec3(0.05,0.45,0.62),vec3(0.89,0.74,0.36),wave*0.5+0.5);
+      }
+      float incidence=max(dot(normal,normalize(p-uLens)),0.025);
+      float rimCos=clamp((uRadius*uRadius-uCenterZ*(-uLens.z))/(uSphereRadius*max(length(vec3(uRadius,0.0,-uLens.z)),0.001)),0.025,1.0);
+      float dim=mix(1.0,clamp(rimCos/incidence,0.08,1.0),uCenterDim);
+      float fade=uRimFade>0.0001?1.0-smoothstep(1.0-uRimFade,1.0,radial):1.0;
+      return pow(clamp(color,0.0,1.0),vec3(1.0/uGamma))*uBrightness*dim*fade;
+    }
+    void main() {
+      if(uBlackout==1 && uView==0){outColor=vec4(0.0,0.0,0.0,1.0);return;}
+      vec2 ndc=vUV*2.0-1.0;
+      if(uFrame==1 && uView==0){
+        vec2 edge=vec2(1.0)-abs(ndc);
+        float frame=step(min(edge.x*uResolution.x,edge.y*uResolution.y),6.0);
+        float crossLine=1.0-step(1.4,min(abs(ndc.x)*uResolution.x,abs(ndc.y)*uResolution.y));
+        outColor=vec4(vec3(max(frame,crossLine*0.35)),1.0);return;
+      }
+      vec3 O,D;
+      if(uView==0){
+        vec2 q=(ndc-uShift)/uScale;
+        O=uLens;
+        D=normalize(uForward+q.x*uTanFov.x*uRight+q.y*uTanFov.y*uUp);
+        if(!passesOpening(D)){outColor=vec4(0.0,0.0,0.0,1.0);return;}
+      }else{
+        O=uEye;
+        D=normalize(uEyeForward+ndc.x*(uResolution.x/uResolution.y)*0.43*uEyeRight+ndc.y*0.43*uEyeUp);
+      }
+      vec3 p,n;
+      if(!hitSurface(O,D,p,n)){
+        vec3 bg=uView==1?vec3(0.026,0.035,0.046)*(0.65+0.35*vUV.y):vec3(0.0);
+        outColor=vec4(bg,1.0);return;
+      }
+      if(uView==1){
+        vec3 v=p-uLens;
+        float z=dot(v,uForward);
+        vec2 projected=vec2(dot(v,uRight)/uTanFov.x,dot(v,uUp)/uTanFov.y)/max(z,0.00001)*uScale+uShift;
+        bool lit=z>0.0 && all(lessThanEqual(abs(projected),vec2(1.0))) && passesOpening(normalize(v));
+        vec3 color=lit?colorAt(p,n):vec3(0.055,0.067,0.08);
+        float facing=max(dot(n,normalize(O-p)),0.0);
+        color*=0.42+0.58*pow(facing,0.4);
+        color+=vec3(0.055,0.075,0.078)*pow(1.0-facing,3.0);
+        outColor=vec4(color,1.0);return;
+      }
+      outColor=vec4(colorAt(p,n),1.0);
+    }`;
+
+  function shader(gl, type, source) {
+    const sh = gl.createShader(type); gl.shaderSource(sh, source); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  }
+  function createRenderer(canvas, view) {
+    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+    if (!gl) throw new Error('WebGL 2を利用できません。Chromeで開いてください。');
+    const vs = shader(gl, gl.VERTEX_SHADER, vertexSource), fs = shader(gl, gl.FRAGMENT_SHADER, fragmentSource);
+    const program = gl.createProgram(); gl.attachShader(program, vs); gl.attachShader(program, fs); gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+    gl.deleteShader(vs); gl.deleteShader(fs); gl.useProgram(program);
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const texture = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+    const locations = {};
+    const loc = name => locations[name] ?? (locations[name] = gl.getUniformLocation(program, name));
+    const one = (name, v) => gl.uniform1f(loc(name), v);
+    const int = (name, v) => gl.uniform1i(loc(name), v);
+    const two = (name, v) => gl.uniform2fv(loc(name), v);
+    const three = (name, v) => gl.uniform3fv(loc(name), v);
+    let uploadedTime = -1, uploadedSource = '', disposed = false, videoFailed = false;
+    canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); toast('描画が停止しました。ページを再読み込みしてください。'); });
+    return {
+      canvas, gl,
+      draw(time) {
+        if (disposed || gl.isContextLost()) return;
+        gl.useProgram(program); gl.bindVertexArray(vao); gl.bindTexture(gl.TEXTURE_2D, texture);
+        if (mediaReady && video.readyState >= 2 && !videoFailed && (uploadedTime !== video.currentTime || uploadedSource !== video.src)) {
+          try {
+            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+            uploadedTime = video.currentTime; uploadedSource = video.src;
+          } catch (error) {
+            videoFailed = true;
+            $('mediaError').hidden = false;
+            $('mediaError').textContent = '動画を描画できません。起動用ファイルから開くか、HTTPの画面で動画を選び直してください。';
+          }
+        }
+        const sh = M.shape(s), b = M.basis(s), op = M.optics(s);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        two('uResolution', [canvas.width, canvas.height]);
+        two('uVideoSize', [video.videoWidth || 1, video.videoHeight || 1]);
+        one('uRadius', sh.a); one('uHeight', sh.h); one('uSphereRadius', sh.R); one('uCenterZ', sh.cz); one('uThetaMax', sh.thetaMax);
+        three('uLens', [s.lensX, s.lensY, -s.distance]); three('uRight', b.right); three('uUp', b.up); three('uForward', b.forward);
+        two('uTanFov', [op.tanH, op.tanV]); two('uShift', [s.shiftX / 100, s.shiftY / 100]); two('uScale', [s.scaleX, s.scaleY]);
+        gl.uniform1fv(loc('uProfile[0]'), s.profile); int('uCustom', Number(s.customProfile));
+        int('uView', view); int('uMode', modes[s.mode]); int('uHasVideo', Number(mediaReady && !videoFailed));
+        int('uBlackout', Number(s.blackout)); int('uFrame', Number(framePattern)); int('uVideo', 0);
+        two('uSourceCenter', [s.sourceCX / 100, 1 - s.sourceCY / 100]); one('uSourceRadius', s.sourceRadius / 100);
+        one('uRotation', M.radians(s.rotation)); two('uFlip', [s.flipX ? -1 : 1, s.flipY ? -1 : 1]); int('uMapping', Number(s.mapping === 'plan'));
+        one('uBrightness', s.brightness); one('uGamma', s.gamma); one('uRimFade', s.rimFade); one('uCenterDim', s.centerDim); one('uGridWidth', s.gridWidth); one('uTime', time / 1000);
+        if (view) {
+          const target = [0, 0, sh.h * .43], d = sh.a * 3.3;
+          const eye = [Math.sin(orbit.azimuth) * Math.cos(orbit.elevation) * d, -Math.cos(orbit.azimuth) * Math.cos(orbit.elevation) * d, Math.sin(orbit.elevation) * d + target[2]];
+          const forward = M.norm(target.map((x, i) => x - eye[i]));
+          const right = M.norm([forward[1], -forward[0], 0]);
+          const up = [right[1] * forward[2], -right[0] * forward[2], right[0] * forward[1] - right[1] * forward[0]];
+          // right cross forward gives the upward camera basis for this coordinate system.
+          three('uEye', eye); three('uEyeRight', right); three('uEyeUp', up); three('uEyeForward', forward);
+        }
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      },
+      invalidateVideo() { uploadedTime = -1; uploadedSource = ''; videoFailed = false; },
+      dispose() { disposed = true; gl.deleteTexture(texture); gl.deleteVertexArray(vao); gl.deleteProgram(program); }
+    };
+  }
+  function toast(message) {
+    $('toast').textContent = message; $('toast').hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3300);
+  }
+  function save() { try { localStorage.setItem(storageKey, JSON.stringify(s)); } catch { /* Private mode may disallow storage. */ } }
+  function syncControls() {
+    document.querySelectorAll('[data-setting]').forEach(el => {
+      const value = s[el.dataset.setting];
+      if (el.type === 'checkbox') el.checked = value;
+      else if (document.activeElement !== el) el.value = value;
+    });
+    document.querySelectorAll('[data-mode]').forEach(button => { button.classList.toggle('active', s.mode === button.dataset.mode && !framePattern); button.setAttribute('aria-pressed', String(s.mode === button.dataset.mode && !framePattern)); });
+    $('blackout').setAttribute('aria-pressed', String(s.blackout));
+    $('blackout').firstChild.textContent = s.blackout ? '暗転中 ' : '暗転 ';
+    $('measurementTag').textContent = s.measured ? '入力済み' : '仮の値';
+    $('shapeLabel').textContent = `${s.diameter.toFixed(1)}φ × ${s.height.toFixed(1)} cm`;
+    const wrap = document.querySelector('.canvas-wrap'); wrap.style.aspectRatio = `${s.nativeW}/${s.nativeH}`;
+    $('projection').width = Math.min(1100, s.nativeW); $('projection').height = Math.round($('projection').width * s.nativeH / s.nativeW);
+    video.muted = s.muted; video.playbackRate = s.rate;
+    if (outputCanvas && !outputWindow?.closed) {
+      if (outputCanvas.width !== s.nativeW) outputCanvas.width = s.nativeW;
+      if (outputCanvas.height !== s.nativeH) outputCanvas.height = s.nativeH;
+      outputCanvas.style.aspectRatio = `${s.nativeW}/${s.nativeH}`;
+      fitOutputCanvas();
+    }
+  }
+  function rebuildProfileFields() {
+    $('profileFields').replaceChildren();
+    s.profile.forEach((diameter, i) => {
+      const label = document.createElement('label'), span = document.createElement('span'), input = document.createElement('input');
+      span.textContent = `高さ ${(s.height * i / 4).toFixed(2)} cm`;
+      input.type = 'number'; input.min = 0; input.max = s.diameter; input.step = '.05'; input.value = diameter.toFixed(2);
+      input.setAttribute('aria-label', `高さ${(s.height * i / 4).toFixed(2)}cmでの直径`);
+      input.disabled = i === 0;
+      input.addEventListener('change', () => {
+        const profile = s.profile.slice(); profile[i] = Number(input.value);
+        s = M.validate({ ...s, profile }); save(); rebuildProfileFields(); updateGeometry();
+      });
+      label.append(span, input); $('profileFields').append(label);
+    });
+  }
+  function change(key, value, fromMeasurement = false) {
+    const next = { ...s, [key]: value };
+    if (fromMeasurement) next.measured = true;
+    if (key === 'diameter' || key === 'height') {
+      if (!s.customProfile) next.profile = [];
+      else if (key === 'diameter') next.profile = s.profile.map(d => d * value / s.diameter);
+    }
+    s = M.validate(next); syncControls(); save();
+    if (key === 'diameter' || key === 'height') rebuildProfileFields();
+    clearTimeout(geometryTimer); geometryTimer = setTimeout(updateGeometry, 65);
+  }
+  function setMode(mode) {
+    framePattern = false; s.mode = mode; s.blackout = false; syncControls(); save();
+    if (mode === 'video' && !mediaReady) toast('動画を読み込んでください。');
+    updateGeometry();
+  }
+  function updateGeometry() {
+    const r = M.report(s), rec = M.recommendation(s), o = M.optics(s);
+    $('recDistance').textContent = `${rec.distance.toFixed(1)} cm`;
+    $('recNote').textContent = `全体を覆う幾何上の距離 ${rec.geometric.toFixed(1)} cm（余裕5%）。${rec.focusKnown ? `入力した最短合焦距離 ${s.minFocus.toFixed(1)} cm を考慮。` : 'ピントは未確認。合わなければ離して再計測。'}`;
+    $('fovLabel').textContent = `水平 ${o.hFov.toFixed(1)}° / 垂直 ${o.vFov.toFixed(1)}°`;
+    $('coverageValue').textContent = `${(r.coverage * 100).toFixed(1)} %`;
+    $('pixelValue').textContent = `約 ${Math.round(Math.min(r.pixels, s.nativeW, s.nativeH))} px`;
+    $('focusValue').textContent = Number.isFinite(r.minT) ? `${r.minT.toFixed(1)}–${r.maxT.toFixed(1)} cm` : '範囲外';
+    const notes = [];
+    if (framePattern) notes.push('計測用の白枠を出力中。壁に映る白枠全体の横幅を測ってください。');
+    if (!s.measured) notes.push('投影角度は仮の値です。壁で計測して入力してください。');
+    if (r.coverage < .995) notes.push(`表面の約 ${(100 * (1 - r.coverage)).toFixed(1)}% に光が届きません。距離・向き・中心位置を調整してください。`);
+    else notes.push('計算上は曲面全体に光が届きます。格子で実物との位置とピントを確認してください。');
+    if (!s.customProfile) notes.push('形状は球面近似。');
+    $('coverageMessage').textContent = notes.join(' ');
+    $('coverageMessage').classList.toggle('warn', !s.measured || r.coverage < .995);
+    drawSetup();
+  }
+  function drawSetup() {
+    const canvas = $('setup'), ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height, sh = M.shape(s), o = M.optics(s);
+    ctx.clearRect(0, 0, w, h);
+    const distance = Math.max(s.distance, 2), scale = Math.min((w - 110) / s.diameter, (h - 66) / (distance + s.height));
+    const ox = w * .5, base = 31 + s.height * scale, lensY = base + distance * scale;
+    const cx = x => ox + x * scale, cy = z => base - z * scale;
+    ctx.fillStyle = '#95a4b4'; ctx.font = '17px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`開口 ${s.diameter.toFixed(1)} cm`, ox, 20);
+    const half = o.vFov / 2 * Math.PI / 180, tilt = M.radians(s.pitch);
+    const lensX = cx(s.lensY);
+    ctx.fillStyle = '#a6f3dc0a'; ctx.beginPath(); ctx.moveTo(lensX, lensY);
+    ctx.lineTo(lensX + Math.tan(tilt - half) * (distance + s.height) * scale, cy(s.height));
+    ctx.lineTo(lensX + Math.tan(tilt + half) * (distance + s.height) * scale, cy(s.height));ctx.closePath();ctx.fill();
+    ctx.strokeStyle = '#2d4a43';ctx.lineWidth = 1;
+    for(const angle of [tilt-half,tilt+half]){ctx.beginPath();ctx.moveTo(lensX,lensY);ctx.lineTo(lensX+Math.tan(angle)*(distance+s.height)*scale,cy(s.height));ctx.stroke();}
+    ctx.setLineDash([4,5]); ctx.strokeStyle = '#46515e'; ctx.beginPath(); ctx.moveTo(35,base);ctx.lineTo(w-35,base);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle = '#bddbd1';ctx.lineWidth=2.5;ctx.beginPath();
+    for(let i=0;i<=100;i++){
+      const x=-sh.a+2*sh.a*i/100;
+      let z;
+      if(s.customProfile){
+        const absX=Math.abs(x),p=s.profile.map(d=>d/2);z=s.height;
+        if(absX>p[4])for(let j=0;j<4;j++)if(absX<=p[j]&&absX>=p[j+1]){z=s.height*(j+(p[j]-absX)/Math.max(p[j]-p[j+1],1e-8))/4;break;}
+      }else z=sh.cz+Math.sqrt(Math.max(0,sh.R*sh.R-x*x));
+      if(i===0)ctx.moveTo(cx(x),cy(z));else ctx.lineTo(cx(x),cy(z));
+    }ctx.stroke();
+    ctx.fillStyle='#a6f3dc';ctx.beginPath();ctx.arc(lensX,lensY,5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#95a4b4';ctx.font='16px sans-serif';ctx.textAlign='left';ctx.fillText('レンズ',lensX+12,lensY+5);
+    ctx.strokeStyle='#546675';ctx.lineWidth=1;const mx=ox+sh.a*scale+29;ctx.beginPath();ctx.moveTo(mx,base);ctx.lineTo(mx,lensY);ctx.moveTo(mx-4,base);ctx.lineTo(mx+4,base);ctx.moveTo(mx-4,lensY);ctx.lineTo(mx+4,lensY);ctx.stroke();
+    ctx.save();ctx.translate(mx+18,(base+lensY)/2);ctx.rotate(Math.PI/2);ctx.textAlign='center';ctx.fillText(`${s.distance.toFixed(1)} cm`,0,0);ctx.restore();
+    ctx.font='14px sans-serif';ctx.textAlign='left';ctx.fillStyle='#758594';ctx.fillText('前後方向の断面 / cm',18,h-9);
+  }
+  function formatTime(seconds) { const n = Math.max(0, Math.floor(seconds || 0)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; }
+  async function togglePlayback() {
+    if (!mediaReady) return toast('動画を読み込んでください。');
+    try { if (video.paused) await video.play(); else video.pause(); } catch { toast('動画の再生ボタンをもう一度押してください。'); }
+  }
+  function loadVideo(url, name) {
+    mediaReady = false; video.pause();
+    if (mediaURL) URL.revokeObjectURL(mediaURL);
+    mediaURL = url.startsWith('blob:') ? url : '';
+    $('fileLabel').textContent = name; $('videoStatus').textContent = '読み込み中'; $('mediaError').hidden = true;
+    video.src = url; video.muted = s.muted; video.playbackRate = s.rate; video.load();
+    [mainRenderer, domeRenderer, outputRenderer].forEach(renderer => renderer?.invalidateVideo());
+  }
+  video.addEventListener('loadeddata', () => {
+    mediaReady = true; $('videoStatus').textContent = `${video.videoWidth} × ${video.videoHeight}`;
+    $('timeline').max = video.duration || 1;
+    video.play().catch(() => { $('playPause').textContent = '再生'; });
+  });
+  video.addEventListener('error', () => {
+    mediaReady = false; $('videoStatus').textContent = '未読み込み'; $('mediaError').hidden = false;
+    $('mediaError').textContent = '動画を開けませんでした。「動画を変更」からMP4 / MOVを選んでください。再生できない形式はH.264のMP4へ変換してください。';
+  });
+  video.addEventListener('play', () => { $('playPause').textContent = '停止'; });
+  video.addEventListener('pause', () => { $('playPause').textContent = '再生'; });
+  video.addEventListener('timeupdate', () => { if (document.activeElement !== $('timeline')) $('timeline').value = video.currentTime; $('timeLabel').textContent = formatTime(video.currentTime); });
+  $('playPause').addEventListener('click', togglePlayback);
+  $('timeline').addEventListener('input', event => { if (mediaReady) video.currentTime = Number(event.target.value); });
+  $('videoFile').addEventListener('change', event => {
+    const file = event.target.files[0]; if (!file) return;
+    loadVideo(URL.createObjectURL(file), file.name); setMode('video');
+  });
+  document.querySelectorAll('[data-setting]').forEach(el => {
+    el.addEventListener(el.type === 'range' ? 'input' : 'change', () => {
+      const key = el.dataset.setting;
+      const value = el.type === 'checkbox' ? el.checked : (el.tagName === 'SELECT' && key === 'mapping' ? el.value : Number(el.value));
+      change(key, value, ['wallDistance', 'wallWidth'].includes(key));
+    });
+  });
+  document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode)));
+  $('blackout').addEventListener('click', () => change('blackout', !s.blackout));
+  $('measureFrame').addEventListener('click', () => { framePattern = !framePattern; s.blackout = false; syncControls(); updateGeometry(); toast(framePattern ? '画面全体の白枠を出力しています。' : '曲面の出力に戻しました。'); });
+  $('useRecommendation').addEventListener('click', () => { s.lensX = 0; s.lensY = 0; s.pitch = 0; s.yaw = 0; s.shiftX = 0; s.shiftY = 0; s.scaleX = 1; s.scaleY = 1; change('distance', Number(M.recommendation(s).distance.toFixed(1))); toast('設定上の距離を変更しました。実物もこの距離へ移動して確認してください。'); });
+  $('resetAlignment').addEventListener('click', () => { s = { ...s, shiftX: 0, shiftY: 0, scaleX: 1, scaleY: 1 }; syncControls(); save(); updateGeometry(); });
+  $('resetProfile').addEventListener('click', () => { s.profile = M.sphericalProfile(s); save(); rebuildProfileFields(); updateGeometry(); });
+  $('resetOrbit').addEventListener('click', () => { orbit = { azimuth: .62, elevation: .43 }; });
+  $('helpButton').addEventListener('click', () => $('helpDialog').showModal());
+  $('closeHelp').addEventListener('click', () => $('helpDialog').close());
+  $('helpDialog').addEventListener('click', event => { if (event.target === $('helpDialog') && (event.clientX < $('helpDialog').getBoundingClientRect().left || event.clientX > $('helpDialog').getBoundingClientRect().right)) $('helpDialog').close(); });
+  $('exportSettings').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ format: 'bowl-projection', version: 1, settings: s }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'bowl-projection-settings.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  $('settingsFile').addEventListener('change', async event => {
+    const file = event.target.files[0]; if (!file) return;
+    try {
+      if (file.size > 100000) throw new Error();
+      const parsed = JSON.parse(await file.text());
+      if (parsed.format !== 'bowl-projection' || parsed.version !== 1 || !parsed.settings || typeof parsed.settings !== 'object') throw new Error();
+      s = M.validate(parsed.settings); s.blackout = false; framePattern = false;
+      syncControls(); rebuildProfileFields(); updateGeometry(); save(); toast('設定を読み込みました。');
+    } catch { toast('この設定ファイルは読み込めません。'); }
+    event.target.value = '';
+  });
+
+  function fitOutputCanvas() {
+    if (!outputWindow || outputWindow.closed || !outputCanvas) return;
+    const aspect = s.nativeW / s.nativeH;
+    const w = Math.min(outputWindow.innerWidth, outputWindow.innerHeight * aspect);
+    outputCanvas.style.width = `${w}px`; outputCanvas.style.height = `${w / aspect}px`;
+  }
+  function closeOutput() {
+    outputRenderer?.dispose(); outputRenderer = null; outputCanvas = null; outputWindow = null;
+    $('outputStatus').textContent = '投影ウィンドウ 未接続'; startLoop();
+  }
+  function openOutput() {
+    if (outputWindow && !outputWindow.closed) { outputWindow.focus(); return; }
+    const win = window.open('', 'bowl-projection-output', 'popup,width=1100,height=680');
+    if (!win) { toast('ポップアップがブロックされています。Chromeで許可してから開いてください。'); return; }
+    outputWindow = win;
+    win.document.open();
+    win.document.write(`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bowl Projection — HDMI出力</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:white;font-family:system-ui}body{display:flex;align-items:center;justify-content:center}canvas{display:block;cursor:none}#toolbar{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#10201ee8;border:1px solid #426154;border-radius:9px;padding:12px 16px;display:flex;align-items:center;gap:14px;z-index:10;font-size:14px;transition:opacity .25s;max-width:95vw}#toolbar.hidden{opacity:0;pointer-events:none}button{border:1px solid #82998d;background:#c6f9df;color:#11291c;border-radius:5px;min-height:36px;padding:7px 13px;cursor:pointer;font:inherit;white-space:nowrap}span{line-height:1.6}#resolution{font-size:12px;color:#a9beb3}</style></head><body><canvas id="output" width="${s.nativeW}" height="${s.nativeH}"></canvas><div id="toolbar"><span>このウィンドウをHDMI側へ移動して全画面に。<br><span id="resolution"></span></span><button id="fullscreen">全画面</button><button id="hide">案内を隠す</button></div></body></html>`);
+    win.document.close(); outputCanvas = win.document.getElementById('output');
+    try { outputRenderer = createRenderer(outputCanvas, 0); } catch (error) { toast(`投影画面を開けません：${error.message}`); win.close(); closeOutput(); return; }
+    const toolbar = win.document.getElementById('toolbar');
+    let hideTimer;
+    const showToolbar = () => { toolbar.classList.remove('hidden'); clearTimeout(hideTimer); hideTimer = win.setTimeout(() => toolbar.classList.add('hidden'), 2300); };
+    const fullscreen = async () => {
+      try { if (win.document.fullscreenElement) await win.document.exitFullscreen(); else await win.document.documentElement.requestFullscreen(); }
+      catch { toast('投影ウィンドウ内で、もう一度「全画面」を押してください。'); }
+      showToolbar();
+    };
+    win.document.getElementById('fullscreen').addEventListener('click', fullscreen);
+    win.document.getElementById('hide').addEventListener('click', () => toolbar.classList.add('hidden'));
+    outputCanvas.addEventListener('dblclick', fullscreen);
+    win.addEventListener('mousemove', showToolbar);
+    win.addEventListener('keydown', event => { if (event.key.toLowerCase() === 'f') { event.preventDefault(); fullscreen(); } else shortcuts(event); });
+    const sizeChanged = () => {
+      fitOutputCanvas();
+      const actual = `${Math.round(win.innerWidth * (win.devicePixelRatio || 1))} × ${Math.round(win.innerHeight * (win.devicePixelRatio || 1))}`;
+      win.document.getElementById('resolution').textContent = `描画 ${s.nativeW} × ${s.nativeH} px / 表示領域 ${actual} px · F 全画面 / B 暗転`;
+    };
+    win.addEventListener('resize', sizeChanged); win.document.addEventListener('fullscreenchange', sizeChanged);
+    win.addEventListener('pagehide', () => { if (outputWindow === win) closeOutput(); });
+    $('outputStatus').textContent = `投影ウィンドウ 接続中 · ${s.nativeW} × ${s.nativeH}`;
+    sizeChanged(); showToolbar(); startLoop();
+  }
+  $('openOutput').addEventListener('click', openOutput);
+  function shortcuts(event) {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target?.matches?.('input,select,textarea') || $('helpDialog').open) return;
+    if (event.target?.matches?.('button') && event.key === ' ') return;
+    const key = event.key.toLowerCase();
+    if (key === 'b') { change('blackout', !s.blackout); event.preventDefault(); }
+    else if (key === 'g') { setMode(s.mode === 'grid' ? 'video' : 'grid'); event.preventDefault(); }
+    else if (key === 'p') { openOutput(); event.preventDefault(); }
+    else if (key === ' ') { togglePlayback(); event.preventDefault(); }
+    else if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown'].includes(key)) {
+      const step = event.shiftKey ? 1 : .1;
+      if (key === 'arrowleft') change('shiftX', s.shiftX - step);
+      if (key === 'arrowright') change('shiftX', s.shiftX + step);
+      if (key === 'arrowup') change('shiftY', s.shiftY + step);
+      if (key === 'arrowdown') change('shiftY', s.shiftY - step);
+      event.preventDefault();
+    }
+  }
+  document.addEventListener('keydown', shortcuts);
+  let drag = null;
+  $('dome').addEventListener('pointerdown', event => { drag = { x: event.clientX, y: event.clientY, ...orbit }; $('dome').setPointerCapture(event.pointerId); });
+  $('dome').addEventListener('pointermove', event => { if (!drag) return; orbit.azimuth = drag.azimuth + (event.clientX - drag.x) * .008; orbit.elevation = Math.max(.05, Math.min(1.5, drag.elevation + (event.clientY - drag.y) * .006)); });
+  $('dome').addEventListener('pointerup', () => { drag = null; });
+  $('dome').addEventListener('pointercancel', () => { drag = null; });
+
+  function startLoop() {
+    const generation = ++loopGeneration;
+    function frame(time) {
+      if (generation !== loopGeneration) return;
+      if (outputWindow?.closed) { closeOutput(); return; }
+      if (document.visibilityState === 'visible' || !outputRenderer) { mainRenderer?.draw(time); domeRenderer?.draw(time); }
+      outputRenderer?.draw(time);
+      (outputWindow && !outputWindow.closed ? outputWindow : window).requestAnimationFrame(frame);
+    }
+    (outputWindow && !outputWindow.closed ? outputWindow : window).requestAnimationFrame(frame);
+  }
+  try { mainRenderer = createRenderer($('projection'), 0); domeRenderer = createRenderer($('dome'), 1); }
+  catch (error) { $('glError').hidden = false; $('glError').textContent = `描画を開始できません：${error.message}`; $('openOutput').disabled = true; }
+  window.addEventListener('beforeunload', () => { if (outputWindow && !outputWindow.closed) outputWindow.close(); });
+  window.BowlProjection = {
+    getState: () => JSON.parse(JSON.stringify(s)),
+    diagnostics: () => ({ mediaReady, videoError: video.error?.message || null, report: M.report(s), recommendation: M.recommendation(s), webgl: Boolean(mainRenderer), outputOpen: Boolean(outputWindow && !outputWindow.closed) })
+  };
+  syncControls(); rebuildProfileFields(); updateGeometry(); startLoop();
+  if (window.BOWL_BUNDLED_VIDEO) {
+    const raw = atob(window.BOWL_BUNDLED_VIDEO), bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    window.BOWL_BUNDLED_VIDEO = null;
+    loadVideo(URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' })), 'トポマップ · 円形');
+  } else if (window.BOWL_DEFAULT_VIDEO) {
+    loadVideo(window.BOWL_DEFAULT_VIDEO, 'トポマップ · 円形');
+  } else {
+    $('fileLabel').textContent = '動画を選択'; $('videoStatus').textContent = '未読み込み';
+    if (s.mode === 'video') setMode('grid');
+  }
+})();
+
+</script>
+</body>
+</html>
